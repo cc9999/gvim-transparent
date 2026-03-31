@@ -1,0 +1,14 @@
+使用PlugInstall 安装
+
+https://github.com/cc9999/gvim-transparent.git
+
+
+" 在_vimrc上面增加下面的代码，即可以设置透明度
+" 注意gvim要开启python
+
+" 默认透明度 (0-255)
+let g:transparent_alpha = 230
+" 是否自动启用 (1 启用，0 禁用)
+let g:transparent_auto = 1
+" 窗口焦点时是否刷新透明度
+let g:transparent_focus_refresh = 1
