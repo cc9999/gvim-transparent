@@ -1,14 +1,100 @@
-使用PlugInstall 安装
+transparent.vim 安装使用说明书
+1. 插件简介
+transparent.vim 是一个 gVim 窗口半透明插件，支持 Windows / Linux / macOS 三大平台，并提供动态透明度设置对话框（基于 tkinter）。
 
-https://github.com/cc9999/gvim-transparent.git
+核心功能：设置 gVim 窗口透明度（0~255，255 为完全不透明）
 
+交互方式：命令 :Transparent [alpha] 直接设置，或 :TransparentDialog 打开滑块对话框
 
-" 在_vimrc上面增加下面的代码，即可以设置透明度
-" 注意gvim要开启python
+自动恢复：可配置启动时自动应用、窗口焦点恢复等
 
-" 默认透明度 (0-255)
-let g:transparent_alpha = 230
-" 是否自动启用 (1 启用，0 禁用)
+2. 安装前准备
+2.1 确保 gVim 已启用 GUI 模式
+本插件仅在 gvim 或 vim -g 启动时生效。终端 Vim 不支持窗口透明度。
+
+2.2 确保 Vim 编译时包含 Python3 支持
+在 Vim 中执行以下命令检查：
+
+vim
+:echo has('python3')
+若输出 1，表示支持；若为 0，请使用支持 +python3 的 Vim 版本（通常 gVim 安装包自带）。
+
+2.3 各平台额外依赖（可选，用于透明度设置）
+Windows：无需额外工具，直接调用 Win32 API。
+
+Linux：需要 xprop（通常属于 xorg-x11-utils 包）或 transset-df 工具。
+
+Ubuntu/Debian：sudo apt install x11-utils 或 sudo apt install transset-df
+
+Arch：sudo pacman -S xorg-xprop 或 transset-df
+
+macOS：需要系统事件权限，且仅在部分 Vim 版本（如 MacVim）下有效。若使用对话框，还需授予辅助功能权限。
+
+3. 使用 vim-plug 安装
+假设你已安装 vim-plug 插件管理器。
+
+在 ~/.vimrc（或 ~/.config/nvim/init.vim，但 Neovim 不支持 GUI，本插件专为 gVim 设计）中添加以下内容：
+
+vim
+call plug#begin()
+Plug '你的插件源路径/transparent.vim'   " 实际填写作者/仓库名，例如 'username/transparent.vim'
+call plug#end()
+重启 gVim，执行 :PlugInstall 完成安装。
+
+4. 配置选项
+在 ~/.vimrc 中可设置以下全局变量（需在 Plug 块之后）：
+
+变量名	类型	默认值	说明
+g:transparent_alpha	整数	230	默认透明度值（0~255）
+g:transparent_auto	布尔	1	启动时是否自动应用透明度
+g:transparent_focus_refresh	布尔	0	窗口获得焦点时是否重新应用透明度（解决某些 WM 重置问题）
+示例：
+
+vim
+let g:transparent_alpha = 200
 let g:transparent_auto = 1
-" 窗口焦点时是否刷新透明度
 let g:transparent_focus_refresh = 1
+5. 使用方法
+5.1 命令行设置
+vim
+:Transparent         " 使用当前 g:transparent_alpha 值
+:Transparent 128     " 直接设置透明度为 128
+5.2 打开滑块对话框
+vim
+:TransparentDialog
+弹出 tkinter 窗口，拖动滑块或输入数值，点击“应用”生效。
+
+注意：首次调用 :TransparentDialog 可能会稍慢，因为需要加载 tkinter 模块。
+
+6. 常见问题
+Q1: 执行 :Transparent 时报错 “无法获取窗口 ID”
+原因：Vim 未提供 v:windowid 变量。
+
+解决：请确保使用 gVim（而非终端 Vim），且版本不低于 8.0。
+
+Q2: Linux 下提示 “请安装 xprop 或 transset-df”
+解决：安装对应工具（见 2.3 节），或者直接使用 :TransparentDialog 尝试（对话框仍可能依赖 xprop）。
+
+Q3: macOS 下透明度无效
+原因：macOS 对普通应用程序窗口透明度控制较严，通常需使用 MacVim 并授权辅助功能。
+
+解决：尝试在“系统偏好设置 → 安全性与隐私 → 辅助功能”中添加你的终端应用（如 iTerm 或 Terminal）。
+
+Q4: 对话框打不开或报错 “No module named tkinter”
+原因：Python 未安装 tkinter。
+
+解决：
+
+Windows：重新安装 Python 并勾选 “tcl/tk”。
+
+Linux：sudo apt install python3-tk（Debian/Ubuntu）
+
+macOS：通常自带，若无则 brew install python-tk。
+
+7. 卸载
+若使用 vim-plug，直接在 ~/.vimrc 中注释或删除该插件行，然后执行：
+
+vim
+:PlugClean
+8. 致谢
+本插件通过 Python3 调用系统 API 实现跨平台半透明效果，是 gVim 桌面美化的实用工具。如有问题或建议，欢迎反馈。
